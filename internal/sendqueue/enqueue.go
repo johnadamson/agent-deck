@@ -46,6 +46,9 @@ type Send struct {
 	// IgnoreBudget delivers even when an enforced cost budget is spent
 	// (`session send --queue --ignore-budget`, a person's message).
 	IgnoreBudget bool
+	// TransportOverride is `session send --transport` (tmux or auto); the
+	// worker passes it on to the child that types the send.
+	TransportOverride string
 }
 
 // Enqueue writes s to dir as a new record: queued, or failed at once when
@@ -131,7 +134,7 @@ func newRecord(dir string, s Send, now time.Time) (*Record, error) {
 		Sender:          s.Sender,
 		ClaudeSessionID: s.ClaudeSessionID,
 		Key:             s.Key, WaitWhileStopped: s.WaitWhileStopped,
-		IgnoreBudget: s.IgnoreBudget,
+		IgnoreBudget: s.IgnoreBudget, TransportOverride: s.TransportOverride,
 	}
 	if !s.Deadline.IsZero() {
 		rec.Deadline = s.Deadline.UTC().Format(time.RFC3339Nano)
